@@ -1,0 +1,29 @@
+image: elixir:1.16
+
+tasks:
+  - name: Setup Database
+    init: |
+      # Instala o Postgres localmente no container
+      sudo apt-get update && sudo apt-get install -y postgresql postgresql-contrib
+      sudo service postgresql start
+      # Cria usuário padrão 'postgres' com senha 'postgres'
+      sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+      sudo -u postgres psql -c "CREATE DATABASE rematch_system_dev;"
+    command: sudo service postgresql start
+
+  - name: Setup Phoenix
+    init: |
+      # Instala gerenciadores de pacote
+      mix local.hex --force
+      mix local.rebar --force
+      # Instala o criador de projetos Phoenix
+      mix archive.install hex phx_new --force
+    command: |
+      # Deixa o terminal pronto esperando você
+      echo "Ambiente Pronto! Para criar o projeto, digite: mix phx.new rematch_system --live"
+
+ports:
+  - port: 4000
+    visibility: public
+  - port: 5432
+    onOpen: ignore
